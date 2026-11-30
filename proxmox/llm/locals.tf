@@ -1,18 +1,20 @@
 locals {
   sshkeys = var.ssh_public_key
 
-  # Local LLM host: llama.cpp server on pve2's RTX 2080 Ti (TU102, 11 GB).
+  # Local LLM host: llama.cpp server, CPU only, on pve.
   #
-  # The card has been bound to vfio-pci and assigned to nothing since jellyfin
-  # dropped it on 2026-05-31, after it kept falling off the bus under NVENC and
-  # HDR tone mapping. Inference is a different load, but that is a hypothesis,
-  # so this VM starts life as a burn-in and nothing depends on it yet.
+  # This VM was born on pve2 as a burn-in for the RTX 2080 Ti. The burn-in
+  # failed: the card dies with Xid 62 at the onset of any compute load, under
+  # Linux in the guest, bare metal on the pve2 host, and Windows (2026-10-15 to
+  # 2026-10-16, ansible-quasarlab memory 2026-10-15_rtx2080ti_gpu_failure). On
+  # 2026-11-29 the guest was found hung for 42 days with the card attached.
   #
-  # Passthrough rather than an LXC on the host driver, deliberately: pve2 also
-  # runs two of the three etcd members and command-center1. With VFIO a driver
-  # hang stays in the guest; with the host driver loaded it is a hypervisor
-  # kernel problem. VFIO does not contain physical faults: a PCIe error or a
-  # failed reset can still reach the host, which is why this is a burn-in.
+  # So it moved to pve and lost the passthrough. pve is the better CPU
+  # inference box: two E5-2678 v3 sockets with four DDR4 channels each, where
+  # pve2's 5950X has two. Decode speed on a CPU is memory bandwidth divided by
+  # the active weights per token, so eight channels beat sixteen faster cores.
+  # Both disks stay on truenas-iscsi, which is what makes the move an offline
+  # migration rather than a rebuild.
   vms = {
     llm1 = {
       template = "ubuntu-24-04-cloud-init-template"
@@ -21,9 +23,15 @@ locals {
       template_id = 9002
       username    = var.ci_username
       password    = var.ci_password
-      memory      = 16384
-      cores       = 8
-      sockets     = 1
+      # 48 GiB: pve has 128 GiB with 62 GiB committed to other guests, and the
+      # host needs headroom for iSCSI and QEMU. gpt-oss-120b is 63 GB on disk,
+      # so part of it streams from the model disk through mmap on every token.
+      # That is the experiment this VM exists for; measure before growing it.
+      memory = 49152
+      # One guest NUMA node per host socket (the module sets numa = true), so
+      # llama.cpp's --numa distribute has two real nodes to spread over.
+      cores   = 12
+      sockets = 2
       # truenas-iscsi, like the rest of the fleet. Not pve2's local SATA pools:
       # ssd_1 and ssd_2 are single Samsung 860s that each hold a k8s etcd disk
       # (k8cluster2 on ssd_1, k8cluster3 on ssd_2). On 2026-10-15 a sustained
@@ -40,29 +48,29 @@ locals {
       data_disk_backup = false
       network_bridge   = var.vm_defaults.network_bridge
       skip_ipv6        = true
-      # Off until the burn-in passes, so a pve2 reboot does not bring an
-      # unproven GPU back up alongside the etcd members.
-      onboot     = false
+      # Nothing unproven attached any more, so it comes back with the node.
+      onboot     = true
       full_clone = true
-      # No memory hotplug. VFIO pins all guest RAM at start, so hotplug buys
-      # nothing here, and it would boot the guest at 1 GiB static and cap
-      # kernel.threads-max (see the module comment).
+      # No memory hotplug, still: with it the guest boots at 1 GiB static and
+      # caps kernel.threads-max (see the module comment). A RAM change here is
+      # therefore a cold boot, which is fine for a box that serves one model.
       hotplug = "network,disk,usb,cpu"
+      # Kept from the passthrough era so the move does not also change the
+      # machine type under an installed guest. Harmless without PCI devices.
       machine = "q35"
-      # 0a:00 without a function passes all four: VGA, audio, USB, UCSI.
-      # They share an IOMMU group and cannot be split.
-      pci_devices = [
-        { raw_id = "0000:0a:00" },
-      ]
-      # Without an emulated display the GPU's option ROM becomes the primary
-      # display under SeaBIOS, and this VM never left the firmware. See the
-      # module comment on vga_type.
+      # No passthrough. The 2080 Ti stays bound to vfio-pci on pve2, attached
+      # to nothing, until someone with hands pulls it.
+      pci_devices = []
+      # The emulated display stays: the guest was installed with it, and
+      # serial0 is what the console actually uses.
       vga_type      = "std"
       serial_socket = true
-      target_node   = "pve2"
+      target_node   = "pve"
       # Confirmed outside the pfSense DHCP pool by the owner on 2026-10-15.
       ipconfig0 = "ip=192.168.1.180/24,gw=192.168.1.1"
-      tags      = "linux,llm,gpu"
+      # No `gpu` tag: the dynamic inventory turns tags into groups, and this
+      # host must not land in anything that assumes a GPU.
+      tags = "linux,llm"
     }
   }
 }
