@@ -17,6 +17,8 @@ locals {
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.92/24,gw=192.168.1.1"
       target_node     = "pve"
+      nameserver      = "192.168.1.1"
+      searchdomain    = "home.arpa"
     }
     nginx2 = {
       template        = "ubuntu-24-04-cloud-init-template"
@@ -34,6 +36,8 @@ locals {
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.93/24,gw=192.168.1.1"
       target_node     = "pve"
+      nameserver      = "192.168.1.1"
+      searchdomain    = "home.arpa"
     }
   }
 }

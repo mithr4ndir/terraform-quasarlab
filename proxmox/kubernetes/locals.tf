@@ -18,6 +18,8 @@ locals {
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.90/24,gw=192.168.1.1"
       target_node     = "pve"
+      nameserver      = "192.168.1.1"
+      searchdomain    = "home.arpa"
     }
     k8cluster2 = {
       template        = "ubuntu-24-04-cloud-init-template"
@@ -35,6 +37,8 @@ locals {
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.89/24,gw=192.168.1.1"
       target_node     = "pve2"
+      nameserver      = "192.168.1.1"
+      searchdomain    = "home.arpa"
     }
     k8cluster3 = {
       template        = "ubuntu-24-04-cloud-init-template"
@@ -52,6 +56,8 @@ locals {
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.91/24,gw=192.168.1.1"
       target_node     = "pve2"
+      nameserver      = "192.168.1.1"
+      searchdomain    = "home.arpa"
     }
   }
 }
