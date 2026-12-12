@@ -50,7 +50,12 @@ resource "proxmox_vm_qemu" "this" {
   scsihw          = "virtio-scsi-single"
   ciuser          = each.value.username
   cipassword      = each.value.password
-  ciupgrade       = true
+  # Off: cloud-init runs the upgrade once per instance-id, and Proxmox issues a
+  # new one whenever the generated cloud-init config changes. On 2026-12-12 that
+  # ran a full package upgrade on command-center1 and k8cluster2 while they were
+  # coming back from a pve2 reboot. unattended_upgrades in ansible-quasarlab
+  # owns patching.
+  ciupgrade       = false
   sshkeys         = var.sshkeys
   ipconfig0       = each.value.ipconfig0
   tags            = each.value.tags
