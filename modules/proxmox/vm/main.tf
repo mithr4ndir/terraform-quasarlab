@@ -21,7 +21,7 @@ resource "proxmox_vm_qemu" "this" {
   # these VMs are the Kubernetes control plane and are applied from one stack,
   # and the provider walks resources in parallel: on 2026-12-12 the control
   # plane lost quorum twice from reboots that happened together. When a change
-  # really needs a reboot, 3.0.2-rc01 skips it and says so; the operator then
+  # really needs a reboot, the provider skips it and says so; the operator then
   # reboots guests one at a time with the ansible-quasarlab rolling playbook.
   automatic_reboot = false
   clone           = each.value.template_id == null ? each.value.template : null
