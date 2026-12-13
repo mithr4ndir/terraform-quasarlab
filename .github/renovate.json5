@@ -1,0 +1,41 @@
+// Renovate for terraform-quasarlab. Read by the Renovate GitHub App (Mend hosted).
+// Policy shared by all three lab repos: weekly, minor and patch grouped per
+// directory (one stack is one app here), majors on their own, labelled, never
+// merged automatically. Nothing here applies on merge; the operator runs plan
+// and apply by hand.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', ':dependencyDashboard'],
+  timezone: 'America/Los_Angeles',
+  schedule: ['* 0-5 * * 1'],
+  labels: ['dependencies', 'renovate'],
+  automerge: false,
+  platformAutomerge: false,
+  prConcurrentLimit: 10,
+  prHourlyLimit: 0,
+  packageRules: [
+    {
+      description: 'Minor, patch and digest updates: one PR per directory, so per stack',
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pin', 'pinDigest'],
+      groupName: 'non-major',
+      additionalBranchPrefix: '{{packageFileDir}}-',
+      commitMessageSuffix: 'in {{packageFileDir}}',
+    },
+    {
+      description: 'Majors stay separate (the default) and are labelled',
+      matchUpdateTypes: ['major'],
+      addLabels: ['major'],
+    },
+    {
+      description: 'The Proxmox provider is pinned identically in every stack and the module, and a bump changes how every VM is planned. One PR for all pins, only on approval, after a plan of every stack (reports/gitops_terraform_provider.md in the expert council notes).',
+      matchManagers: ['terraform'],
+      matchPackageNames: ['Telmate/proxmox', 'telmate/proxmox'],
+      groupName: 'Telmate/proxmox provider',
+      additionalBranchPrefix: '',
+      commitMessageSuffix: '',
+      dependencyDashboardApproval: true,
+      addLabels: ['needs-plan'],
+      prBodyNotes: ['Run `terraform plan` in every stack under proxmox/ with this version before merging, and read each plan for VM replacements or reboots.'],
+    },
+  ],
+}
