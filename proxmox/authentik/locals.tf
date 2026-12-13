@@ -18,6 +18,7 @@ locals {
       hotplug        = "network,disk,usb,memory,cpu"
       target_node     = "pve2"
       ipconfig0      = "ip=192.168.1.50/24,gw=192.168.1.1"
+      tags           = "authentik,linux"
     }
   }
 }

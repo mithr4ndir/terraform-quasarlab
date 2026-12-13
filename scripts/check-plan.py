@@ -41,6 +41,10 @@ Exit status is the point: 0 means the plan is boring, 1 means read it properly.
 import json, sys
 RISK = ("ipconfig0", "nameserver", "searchdomain", "memory", "cores", "sockets",
         "name", "vmid", "target_node", "onboot", "agent")
+def tagset(v):
+    # Proxmox stores "a;b", stacks may write "a,b"; the provider compares the
+    # sorted set, so this does too.
+    return sorted({t for t in (v or "").replace(",", ";").split(";") if t})
 def disks(o):
     out = []
     for blk in (o.get("disks") or []):
@@ -64,6 +68,11 @@ for rc in d.get("resource_changes", []):
         # target_node absent in imported state is expected; flag a real change.
         if b.get(k) not in (None, "") and a.get(k) not in (None, "") and b.get(k) != a.get(k):
             problems.append(f"{k}: {b.get(k)} -> {a.get(k)}")
+    # Provider 3.0.2-rc04 dropped Computed from tags, so a stack that leaves
+    # them out plans "tags -> null" and an apply strips the inventory groups.
+    # The RISK loop above skips changes to empty on purpose, so check here.
+    if b and tagset(b.get("tags")) != tagset(a.get("tags")):
+        problems.append(f"tags: {b.get('tags')!r} -> {a.get('tags')!r}")
     bad += bool(problems)
     print(f"  {name:16} {','.join(acts):8} {'OK' if not problems else ' | '.join(problems)}")
 sys.exit(1 if bad else 0)

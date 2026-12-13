@@ -16,6 +16,7 @@ locals {
       full_clone      = true
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.92/24,gw=192.168.1.1"
+      tags            = "lb,linux"
       target_node     = "pve"
       nameserver      = "192.168.1.1"
       searchdomain    = "home.arpa"
@@ -35,6 +36,7 @@ locals {
       full_clone      = true
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.93/24,gw=192.168.1.1"
+      tags            = "lb,linux"
       # nginx2 was moved to pve2 on 2026-12-12 so the two HAProxy nodes behind
       # 192.168.1.20 no longer share a host. On an imported VM, target_node is
       # added to state on the next apply, and a value that disagrees with where

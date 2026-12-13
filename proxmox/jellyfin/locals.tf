@@ -19,6 +19,7 @@ locals {
       hagroup         = "gpu-vms"
       hastate         = "started"
       ipconfig0       = "ip=192.168.1.170/24,gw=192.168.1.1"
+      tags            = "linux,media"
     }
   }
 }
