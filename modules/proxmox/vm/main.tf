@@ -17,6 +17,13 @@ resource "proxmox_vm_qemu" "this" {
   # on pve2 while their modules said pve, and jellyfin is the mirror of that.
   target_node     = coalesce(each.value.target_node, var.pm_node)
   agent           = 1
+  # Never let the provider reboot a guest as a side effect of an apply. Three of
+  # these VMs are the Kubernetes control plane and are applied from one stack,
+  # and the provider walks resources in parallel: on 2026-12-12 the control
+  # plane lost quorum twice from reboots that happened together. When a change
+  # really needs a reboot, 3.0.2-rc01 skips it and says so; the operator then
+  # reboots guests one at a time with the ansible-quasarlab rolling playbook.
+  automatic_reboot = false
   clone           = each.value.template_id == null ? each.value.template : null
   clone_id        = each.value.template_id
   full_clone      = each.value.full_clone
@@ -58,6 +65,8 @@ resource "proxmox_vm_qemu" "this" {
   ciupgrade       = false
   sshkeys         = var.sshkeys
   ipconfig0       = each.value.ipconfig0
+  nameserver      = each.value.nameserver
+  searchdomain    = each.value.searchdomain
   tags            = each.value.tags
   bootdisk        = "scsi0"
 
