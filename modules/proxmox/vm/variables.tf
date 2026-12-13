@@ -53,6 +53,31 @@ variable "vms" {
     # could not express that at all before this existed.
     target_node = optional(string)
 
+    # Cloud-init DNS. The six VMs imported in #31 (command-center1, the three
+    # k8cluster nodes, nginx1 and nginx2) carry nameserver=192.168.1.1 and
+    # searchdomain=home.arpa, set by hand before Terraform existed. Until these
+    # were declared, every plan for them read
+    #
+    #   - nameserver   = "192.168.1.1" -> null
+    #   - searchdomain = "home.arpa" -> null
+    #
+    # which is not cosmetic: the provider treats either change as needing a
+    # reboot, and after that reboot cloud-init would regenerate netplan without
+    # a resolver. The comment on ipconfig0 above recorded this on 2026-10-07 and
+    # nothing fixed it, so terraform-quasarlab#40 could not be applied anywhere.
+    # Leave both unset for VMs that never had them.
+    nameserver   = optional(string, null)
+    searchdomain = optional(string, null)
+
+    # Proxmox HA. jellyfin (vm 115) is an HA resource in group gpu-vms with
+    # state started, configured by hand so it follows the GPU host. The
+    # provider reads both back, so a stack that leaves them undeclared plans
+    #   - hagroup = "gpu-vms" -> null
+    #   - hastate = "started" -> null
+    # and an apply would remove the VM from HA. Declare them where HA is on.
+    hagroup = optional(string, null)
+    hastate = optional(string, null)
+
     # Proxmox tags. The dynamic inventory builds its Ansible groups from
     # proxmox_tags_parsed, so an untagged VM lands in no group. Stacks already
     # declared this but the module never read it, and Terraform silently drops
