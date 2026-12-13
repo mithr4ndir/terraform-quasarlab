@@ -69,6 +69,15 @@ variable "vms" {
     nameserver   = optional(string, null)
     searchdomain = optional(string, null)
 
+    # Proxmox HA. jellyfin (vm 115) is an HA resource in group gpu-vms with
+    # state started, configured by hand so it follows the GPU host. The
+    # provider reads both back, so a stack that leaves them undeclared plans
+    #   - hagroup = "gpu-vms" -> null
+    #   - hastate = "started" -> null
+    # and an apply would remove the VM from HA. Declare them where HA is on.
+    hagroup = optional(string, null)
+    hastate = optional(string, null)
+
     # Proxmox tags. The dynamic inventory builds its Ansible groups from
     # proxmox_tags_parsed, so an untagged VM lands in no group. Stacks already
     # declared this but the module never read it, and Terraform silently drops

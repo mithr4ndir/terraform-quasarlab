@@ -67,6 +67,8 @@ resource "proxmox_vm_qemu" "this" {
   ipconfig0       = each.value.ipconfig0
   nameserver      = each.value.nameserver
   searchdomain    = each.value.searchdomain
+  hagroup         = each.value.hagroup
+  hastate         = each.value.hastate
   tags            = each.value.tags
   bootdisk        = "scsi0"
 
