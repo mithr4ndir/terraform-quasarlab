@@ -16,6 +16,7 @@ locals {
       full_clone      = true
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.88/24,gw=192.168.1.1"
+      tags            = "cmd_center,linux"
       target_node     = "pve2"
       nameserver      = "192.168.1.1"
       searchdomain    = "home.arpa"

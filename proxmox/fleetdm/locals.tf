@@ -21,6 +21,7 @@ locals {
       # pool first). The point of making ipconfig0 required is to stop DHCP
       # happening SILENTLY, not to forbid it: stated, it is a declaration.
       ipconfig0       = "ip=dhcp"
+      tags            = "linux"
     }
   }
 }

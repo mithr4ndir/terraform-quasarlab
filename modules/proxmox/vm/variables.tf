@@ -84,7 +84,16 @@ variable "vms" {
     # unknown attributes during object conversion, so the value was inert.
     # Existing VMs do carry tags, set by hand in Proxmox; this brings them
     # under code so they stop depending on someone remembering.
-    tags = optional(string, null)
+    #
+    # Required, no default. Up to provider 3.0.2-rc01 the attribute was
+    # Optional+Computed, so leaving it unset kept whatever Proxmox had. rc04
+    # dropped Computed, and the first plan after the upgrade read
+    #   ~ tags = "authentik;linux" -> null
+    # for every VM whose stack left tags out: an apply would have stripped them
+    # and emptied the dynamic inventory groups. Commas or semicolons and any
+    # order are fine, the provider compares the sorted set. Use "" only for a VM
+    # that really has no tags in Proxmox.
+    tags = string
 
     # Optional second disk, for guests that keep bulk data off the OS disk
     # (the PBS datastore, for example), so a runaway datastore cannot wedge
