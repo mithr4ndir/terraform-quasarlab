@@ -5,14 +5,16 @@ locals {
   # addresses must never collide with pfSense and the DHCP server must stay off.
   vms = {
     # Staging VM for the role converge (runbook section 4). vtnet0 LAN
-    # 192.168.1.254/24, vtnet1 WAN DHCP client.
+    # 192.168.1.254/24, vtnet1 WAN DHCP client, vtnet2 opt1 (XFINITY on the
+    # box) assigned and disabled, link always down.
     opnsense-stage = {
       vmid = 254
       nics = [
         { role = "lan", always_down = false },
         { role = "wan", always_down = false },
+        { role = "opt1", always_down = true },
       ]
-      description = "OPNsense staging, LAN 192.168.1.254 (vtnet0), WAN DHCP (vtnet1). DHCP server must stay OFF. Runbook: ansible-quasarlab docs/upgrades/opnsense-migration.md section 4."
+      description = "OPNsense staging, LAN 192.168.1.254 (vtnet0), WAN DHCP (vtnet1), opt1 XFINITY (vtnet2, link always down, so the role's XFINITY gateway has its interface). DHCP server must stay OFF. Runbook: ansible-quasarlab docs/upgrades/opnsense-migration.md section 4."
     }
     # Throwaway VM for the pre-seeded image rehearsal (runbook section 7).
     # Same NIC order as the FW4B: vtnet0 WAN, vtnet1 LAN 192.168.1.250,
