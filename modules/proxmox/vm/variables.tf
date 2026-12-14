@@ -131,6 +131,12 @@ variable "vms" {
     # Leave both unset to keep whatever the VM has today.
     vga_type      = optional(string, null)
     serial_socket = optional(bool, false)
+
+    # Proxmox CPU model. host passes the host CPU through and is fastest, but a
+    # live migration only works between identical CPUs, and pve and pve2 are
+    # Intel and AMD. x86-64-v3 (AVX2, BMI1/2, FMA, MOVBE, F16C, XSAVE) is the
+    # newest generic model both provide: Intel from Haswell, AMD from Zen.
+    cpu_type = optional(string, "host")
   }))
 
   validation {

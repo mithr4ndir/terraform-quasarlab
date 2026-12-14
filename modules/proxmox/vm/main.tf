@@ -117,7 +117,14 @@ resource "proxmox_vm_qemu" "this" {
     cores          = each.value.cores
     sockets        = each.value.sockets
     numa           = true
-    type           = "host"
+    # Per VM, default host. A guest that the maintenance window live-migrates
+    # between pve (Intel Xeon E5-2678 v3) and pve2 (AMD Ryzen 9 5950X) needs a
+    # model both CPUs provide, or QEMU stops it when flags vanish: see
+    # ansible-quasarlab docs/maintenance-windows.md. With automatic_reboot =
+    # false above, a change here is written as a PENDING change and the running
+    # guest keeps its CPU until the operator cold boots it (qm shutdown + qm
+    # start, or qm reboot; a reboot from inside the guest does not apply it).
+    type           = each.value.cpu_type
   }
 
   dynamic "pci" {
