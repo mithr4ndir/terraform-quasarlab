@@ -17,6 +17,10 @@ locals {
       hotplug         = "network,disk,usb,memory,cpu"
       ipconfig0       = "ip=192.168.1.88/24,gw=192.168.1.1"
       tags            = "cmd_center,linux"
+      # Portable, so the pve/pve2 maintenance windows can live-migrate it
+      # across CPU vendors (ansible-quasarlab #309). Takes effect at the next
+      # cold boot only: automatic_reboot is false in the module.
+      cpu_type        = "x86-64-v3"
       target_node     = "pve2"
       nameserver      = "192.168.1.1"
       searchdomain    = "home.arpa"
