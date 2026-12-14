@@ -1,0 +1,77 @@
+provider "proxmox" {
+  pm_api_url      = "https://192.168.1.10:8006/api2/json"
+  pm_user         = var.pm_user
+  pm_password     = var.pm_password
+  pm_parallel     = 2
+  pm_tls_insecure = true
+}
+
+resource "proxmox_vm_qemu" "opnsense" {
+  for_each = local.vms
+
+  name        = each.key
+  vmid        = each.value.vmid
+  target_node = var.pm_node
+  description = each.value.description
+  tags        = "opnsense;staging"
+
+  bios     = "ovmf"
+  machine  = "q35"
+  qemu_os  = "other"
+  agent    = 0
+  onboot   = false
+  memory   = 2048
+  balloon  = 0
+  boot     = "order=virtio0"
+  vm_state = var.running[each.key] ? "running" : "stopped"
+
+  # No cloud-init: the appliance is configured by its pre-seeded config.xml.
+  define_connection_info = false
+
+  efidisk {
+    efitype           = "4m"
+    storage           = "SSD1"
+    pre_enrolled_keys = false
+  }
+
+  cpu {
+    cores   = 2
+    sockets = 1
+    type    = "host"
+  }
+
+  disks {
+    virtio {
+      virtio0 {
+        disk {
+          storage = "SSD1"
+          size    = "16G"
+          format  = "raw"
+          discard = true
+          backup  = false
+        }
+      }
+    }
+  }
+
+  dynamic "network" {
+    for_each = each.value.nics
+    content {
+      id        = network.key
+      model     = "virtio"
+      bridge    = "vmbr0"
+      firewall  = false
+      link_down = network.value.always_down || !var.links_up[each.key]
+    }
+  }
+
+  # Console on serial0 for `qm terminal`, as on the FW4B's COM port.
+  serial {
+    id   = 0
+    type = "socket"
+  }
+
+  vga {
+    type = "serial0"
+  }
+}
