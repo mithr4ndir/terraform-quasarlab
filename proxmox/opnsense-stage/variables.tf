@@ -41,7 +41,7 @@ variable "ssh_public_key" {
 variable "links_up" {
   type = map(bool)
   default = {
-    opnsense-stage  = false
+    opnsense-stage  = true
     opnsense-ddtest = true
   }
 }
@@ -49,7 +49,7 @@ variable "links_up" {
 variable "running" {
   type = map(bool)
   default = {
-    opnsense-stage  = false
+    opnsense-stage  = true
     opnsense-ddtest = true
   }
 }
