@@ -5,7 +5,7 @@ Two throwaway OPNsense VMs on pve for the pfSense to OPNsense migration
 
 | VM | VMID | NICs (all vmbr0) | Purpose |
 |---|---|---|---|
-| opnsense-stage | 254 | vtnet0 LAN 192.168.1.254/24, vtnet1 WAN DHCP | role converge, config export (section 4) |
+| opnsense-stage | 254 | vtnet0 LAN 192.168.1.254/24, vtnet1 WAN DHCP, vtnet2 opt1 always link-down | role converge, config export (section 4) |
 | opnsense-ddtest | 250 | vtnet0 WAN DHCP, vtnet1 LAN 192.168.1.250/24, vtnet2/vtnet3 always link-down | pre-seeded image rehearsal (section 7) |
 
 Both mirror the Protectli FW4B boot path: OVMF (UEFI) with Secure Boot keys
