@@ -40,7 +40,7 @@ variable "vm_defaults" {
   })
 
   default = {
-    storage_pool   = "truenas-iscsi"
+    storage_pool   = "truenas-plugin"
     storage_size   = "54784M"
     network_bridge = "vmbr0"
   }
