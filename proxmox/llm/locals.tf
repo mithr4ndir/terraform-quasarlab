@@ -13,8 +13,8 @@ locals {
   # inference box: two E5-2678 v3 sockets with four DDR4 channels each, where
   # pve2's 5950X has two. Decode speed on a CPU is memory bandwidth divided by
   # the active weights per token, so eight channels beat sixteen faster cores.
-  # Both disks stay on truenas-iscsi, which is what makes the move an offline
-  # migration rather than a rebuild.
+  # Both disks stayed on shared NAS storage, which is what made the move an
+  # offline migration rather than a rebuild.
   vms = {
     llm1 = {
       template = "ubuntu-24-04-cloud-init-template"
@@ -32,17 +32,23 @@ locals {
       # llama.cpp's --numa distribute has two real nodes to spread over.
       cores   = 12
       sockets = 2
-      # truenas-iscsi, like the rest of the fleet. Not pve2's local SATA pools:
+      # NAS storage, like the rest of the fleet: truenas-plugin since 2026-12-15
+      # (both disks moved online from truenas-iscsi, ansible-quasarlab
+      # docs/upgrades/truenas-plugin-swap.md gate 5). Disks are in the module's
+      # ignore_changes, so this only decides where a re-create puts them; the
+      # old storage cannot create LUNs on TrueNAS 25.10. Not pve2's local SATA pools:
       # ssd_1 and ssd_2 are single Samsung 860s that each hold a k8s etcd disk
       # (k8cluster2 on ssd_1, k8cluster3 on ssd_2). On 2026-10-15 a sustained
       # ~80 MiB/s PBS seed on ssd_2 pushed pve2 io PSI to 86% and k8cluster3
       # NotReady for 14 minutes, and a 14 GB model download is the same load.
       # llm1 was first created on ssd_1 and recreated here before anything
       # heavy was written. Trade-off accepted: llm1 now goes down with the NAS.
-      storage_pool = "truenas-iscsi"
+      storage_pool = "truenas-plugin"
       storage_size = "64G"
       # Model weights. Re-downloadable, so kept out of vzdump; the OS disk
       # stays in.
+      # Drift, not changed here: the live data disk (scsi1) is on pve's SSD2
+      # (local lvmthin), not on NAS storage. ignore_changes hides it.
       data_disk_pool   = "truenas-iscsi"
       data_disk_size   = "250G"
       data_disk_backup = false
