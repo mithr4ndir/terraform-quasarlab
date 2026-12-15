@@ -9,7 +9,11 @@ locals {
       memory          = 16384
       cores           = 8
       sockets         = 1
-      storage_pool    = "truenas-iscsi"
+      # truenas-plugin since 2026-12-15: moved online from truenas-iscsi
+      # (ansible-quasarlab docs/upgrades/truenas-plugin-swap.md, gate 5). Disks
+      # are in the module's ignore_changes, so this only decides where a
+      # re-create puts the disk; the old storage cannot create LUNs on TrueNAS 25.10.
+      storage_pool    = "truenas-plugin"
       storage_size    = "150G"
       network_bridge  = var.vm_defaults.network_bridge
       skip_ipv6       = true
@@ -29,7 +33,11 @@ locals {
       memory          = 16384
       cores           = 8
       sockets         = 1
-      storage_pool    = "truenas-iscsi"
+      # truenas-plugin since 2026-12-15: moved online from truenas-iscsi
+      # (ansible-quasarlab docs/upgrades/truenas-plugin-swap.md, gate 5). Disks
+      # are in the module's ignore_changes, so this only decides where a
+      # re-create puts the disk; the old storage cannot create LUNs on TrueNAS 25.10.
+      storage_pool    = "truenas-plugin"
       storage_size    = "150G"
       network_bridge  = var.vm_defaults.network_bridge
       skip_ipv6       = true
@@ -49,7 +57,11 @@ locals {
       memory          = 16384
       cores           = 8
       sockets         = 1
-      storage_pool    = "truenas-iscsi"
+      # truenas-plugin since 2026-12-15: moved online from truenas-iscsi
+      # (ansible-quasarlab docs/upgrades/truenas-plugin-swap.md, gate 5). Disks
+      # are in the module's ignore_changes, so this only decides where a
+      # re-create puts the disk; the old storage cannot create LUNs on TrueNAS 25.10.
+      storage_pool    = "truenas-plugin"
       storage_size    = "150G"
       network_bridge  = var.vm_defaults.network_bridge
       skip_ipv6       = true
