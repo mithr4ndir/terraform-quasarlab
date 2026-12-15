@@ -29,7 +29,10 @@ variable "vm_defaults" {
   default = {
     username        = "ubuntu"
     password        = "changeme"
-    storage_pool    = "truenas-iscsi"
+    # truenas-plugin since 2026-12-15 (ansible-quasarlab
+    # docs/upgrades/truenas-plugin-swap.md): truenas-iscsi is retired at gate 8
+    # and cannot create LUNs on TrueNAS 25.10. No fleetdm VM exists today.
+    storage_pool    = "truenas-plugin"
     network_bridge  = "vmbr0"
   }
 }

@@ -200,7 +200,7 @@ resource "proxmox_vm_qemu" "this" {
       # masks all of it as "(sensitive value)": vm_defaults is sensitive, so a
       # disk shrink is invisible in the human-readable output.
       #
-      #   command-center1  250G on nvme_1tb      -> 54784M on truenas-iscsi
+      #   command-center1  250G on nvme_1tb      -> 54784M on truenas-iscsi (truenas-plugin since 2026-12-15)
       #   k8cluster1       150G + scsi1 20G SSD1 -> 54784M, scsi1 GONE
       #   k8cluster2       150G + scsi1 20G ssd_1 -> 54784M, scsi1 GONE
       #   k8cluster3       150G + scsi1 20G ssd_2 -> 54784M, scsi1 GONE
