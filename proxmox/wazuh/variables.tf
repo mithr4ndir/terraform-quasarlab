@@ -39,8 +39,14 @@ variable "vm_defaults" {
     network_bridge = string
   })
 
+  # truenas-plugin since 2026-12-15: scsi0 was moved online from truenas-iscsi
+  # (ansible-quasarlab docs/upgrades/truenas-plugin-swap.md, gate 3). The
+  # cloud-init drive stays on truenas-iscsi until gate 7. Disks are in the
+  # module's ignore_changes, so this changes nothing on the running VM; it is
+  # where a re-create would put the disk. The old storage cannot create LUNs on
+  # TrueNAS 25.10, so a re-create from truenas-iscsi would fail anyway.
   default = {
-    storage_pool   = "truenas-iscsi"
+    storage_pool   = "truenas-plugin"
     storage_size   = "54784M"
     network_bridge = "vmbr0"
   }
