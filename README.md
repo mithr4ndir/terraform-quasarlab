@@ -6,15 +6,15 @@ Terraform configurations for provisioning VMs on a 2-node Proxmox cluster. Uses 
 
 | VM | Module Path | IP | Cores | RAM | Storage | Host |
 |----|------------|-----|-------|-----|---------|------|
-| k8cluster1 | `proxmox/kubernetes/` | 192.168.1.90 | 8 | 16 GB | truenas-iscsi | pve |
-| k8cluster2 | `proxmox/kubernetes/` | 192.168.1.89 | 8 | 16 GB | truenas-iscsi | pve2 |
-| k8cluster3 | `proxmox/kubernetes/` | 192.168.1.91 | 8 | 16 GB | truenas-iscsi | pve |
-| nginx1 | `proxmox/nginx/` | 192.168.1.92 | 2 | 4 GB | truenas-iscsi | pve |
-| nginx2 | `proxmox/nginx/` | 192.168.1.93 | 2 | 4 GB | truenas-iscsi | pve |
-| jellyfin | `proxmox/jellyfin/` | 192.168.1.170 | 6 | 12 GB | truenas-iscsi | pve2 |
-| wazuh | `proxmox/wazuh/` | 192.168.1.171 | 4 | 16 GB | truenas-iscsi | pve |
-| command-center1 | `proxmox/command-center/` | 192.168.1.88 | 4 | 8 GB | truenas-iscsi | pve2 |
-| fleetdm | `proxmox/fleetdm/` | — | 4 | 8 GB | truenas-iscsi | — |
+| k8cluster1 | `proxmox/kubernetes/` | 192.168.1.90 | 8 | 16 GB | truenas-plugin | pve |
+| k8cluster2 | `proxmox/kubernetes/` | 192.168.1.89 | 8 | 16 GB | truenas-plugin | pve2 |
+| k8cluster3 | `proxmox/kubernetes/` | 192.168.1.91 | 8 | 16 GB | truenas-plugin | pve |
+| nginx1 | `proxmox/nginx/` | 192.168.1.92 | 2 | 4 GB | truenas-plugin | pve |
+| nginx2 | `proxmox/nginx/` | 192.168.1.93 | 2 | 4 GB | truenas-plugin | pve |
+| jellyfin | `proxmox/jellyfin/` | 192.168.1.170 | 6 | 12 GB | truenas-plugin | pve2 |
+| wazuh | `proxmox/wazuh/` | 192.168.1.171 | 4 | 16 GB | truenas-plugin | pve |
+| command-center1 | `proxmox/command-center/` | 192.168.1.88 | 4 | 8 GB | truenas-plugin | pve2 |
+| fleetdm | `proxmox/fleetdm/` | — | 4 | 8 GB | truenas-plugin | — |
 | opnsense-stage | `proxmox/opnsense-stage/` | 192.168.1.254 | 2 | 2 GB | SSD1 | pve |
 | opnsense-ddtest | `proxmox/opnsense-stage/` | 192.168.1.250 | 2 | 2 GB | SSD1 | pve |
 

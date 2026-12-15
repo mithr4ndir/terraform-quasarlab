@@ -29,7 +29,11 @@ variable "vm_defaults" {
   default = {
     username       = "ubuntu"
     password       = "changeme"
-    storage_pool   = "truenas-iscsi"
+    # truenas-plugin since 2026-12-15 (ansible-quasarlab
+    # docs/upgrades/truenas-plugin-swap.md): truenas-iscsi is retired at gate 8.
+    # Only the cloud-init drive was on it (moved at gate 7); disks are in the
+    # module's ignore_changes, so this only decides where a re-create puts them.
+    storage_pool   = "truenas-plugin"
     storage_size   = "54784M"
     network_bridge = "vmbr0"
   }
