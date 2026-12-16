@@ -46,7 +46,7 @@ variable "vms" {
     # `var.vm_defaults` being sensitive meant the disk half of the same plan was
     # masked entirely. Forgetting an address now fails at plan time, loudly,
     # before it can reach a VM. #25 declared the six that were missing.
-    ipconfig0      = string
+    ipconfig0 = string
     # Which PVE node this VM runs on. Omit to use var.pm_node for every VM in
     # the map, which only works while they all live on the same node: the
     # kubernetes module has k8cluster1 on pve and k8cluster2/3 on pve2, and
@@ -132,11 +132,15 @@ variable "vms" {
     vga_type      = optional(string, null)
     serial_socket = optional(bool, false)
 
-    # Proxmox CPU model. host passes the host CPU through and is fastest, but a
-    # live migration only works between identical CPUs, and pve and pve2 are
-    # Intel and AMD. x86-64-v3 (AVX2, BMI1/2, FMA, MOVBE, F16C, XSAVE) is the
-    # newest generic model both provide: Intel from Haswell, AMD from Zen.
-    cpu_type = optional(string, "host")
+    # Proxmox CPU model. x86-64-v3 for every VM (user decision, 2026-12-16):
+    # pve and pve2 are Intel (Xeon E5-2678 v3, Haswell) and AMD (Ryzen 9
+    # 5950X, Zen 3), and only a model both provide lets a guest live-migrate
+    # between them. host is faster, but QEMU stops a guest whose CPU flags
+    # vanish on the target. PVE's x86-64-v3 is qemu64 plus aes, popcnt, pni,
+    # sse4.1/4.2, ssse3, avx, avx2, bmi1, bmi2, f16c, fma, abm (LZCNT), movbe
+    # and xsave; both hosts expose every one (/proc/cpuinfo, 2026-12-16).
+    # Override per VM only with a reason written next to it.
+    cpu_type = optional(string, "x86-64-v3")
   }))
 
   validation {

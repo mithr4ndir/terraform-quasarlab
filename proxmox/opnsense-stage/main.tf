@@ -37,7 +37,9 @@ resource "proxmox_vm_qemu" "opnsense" {
   cpu {
     cores   = 2
     sockets = 1
-    type    = "host"
+    # x86-64-v3 like every VM here (modules/proxmox/vm cpu_type): portable
+    # between pve (Intel) and pve2 (AMD).
+    type = "x86-64-v3"
   }
 
   disks {

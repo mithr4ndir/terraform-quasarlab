@@ -117,7 +117,7 @@ resource "proxmox_vm_qemu" "this" {
     cores          = each.value.cores
     sockets        = each.value.sockets
     numa           = true
-    # Per VM, default host. A guest that the maintenance window live-migrates
+    # Per VM, default x86-64-v3. A guest that the maintenance window live-migrates
     # between pve (Intel Xeon E5-2678 v3) and pve2 (AMD Ryzen 9 5950X) needs a
     # model both CPUs provide, or QEMU stops it when flags vanish: see
     # ansible-quasarlab docs/maintenance-windows.md. With automatic_reboot =
