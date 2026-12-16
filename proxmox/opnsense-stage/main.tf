@@ -13,7 +13,12 @@ resource "proxmox_vm_qemu" "opnsense" {
   vmid        = each.value.vmid
   target_node = var.pm_node
   description = each.value.description
-  tags        = "opnsense;staging"
+  # Never let an apply reboot the guest: a change that needs a restart stays
+  # pending until the operator reboots it, as in modules/proxmox/vm. Unset, the
+  # provider defaults to true, and the #59 apply rebooted 250 and 254
+  # (2026-12-16 16:47Z) although its plan showed only the cpu type change.
+  automatic_reboot = false
+  tags             = "opnsense;staging"
 
   bios     = "ovmf"
   machine  = "q35"
