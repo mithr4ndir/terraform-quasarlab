@@ -46,7 +46,10 @@ variable "vm_defaults" {
   # where a re-create would put the disk. The old storage cannot create LUNs on
   # TrueNAS 25.10, so a re-create from truenas-iscsi would fail anyway.
   default = {
-    storage_pool   = "truenas-plugin"
+    # truenas-flash from the tank-split window (ansible-quasarlab
+    # docs/upgrades/tank-split.md): the flash NVMe pool. Merge with the window's
+    # flag flip, not before: a VM created earlier would ask for a missing storage.
+    storage_pool   = "truenas-flash"
     storage_size   = "54784M"
     network_bridge = "vmbr0"
   }
