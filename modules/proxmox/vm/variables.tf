@@ -69,12 +69,15 @@ variable "vms" {
     nameserver   = optional(string, null)
     searchdomain = optional(string, null)
 
-    # Proxmox HA. jellyfin (vm 115) is an HA resource in group gpu-vms with
-    # state started, configured by hand so it follows the GPU host. The
-    # provider reads both back, so a stack that leaves them undeclared plans
-    #   - hagroup = "gpu-vms" -> null
+    # Proxmox HA. jellyfin (vm 115) is an HA resource with state started. The
+    # provider reads hastate back, so a stack that leaves it undeclared plans
     #   - hastate = "started" -> null
-    # and an apply would remove the VM from HA. Declare them where HA is on.
+    # and an apply would remove the VM from HA. Declare it where HA is on.
+    # hagroup is for PVE 8 HA groups only. PVE 9 migrated group gpu-vms to the
+    # node-affinity rule ha-group-gpu-vms (2026-12-16) and the provider reads
+    # hagroup back as null; the rule is managed by ansible-quasarlab
+    # roles/pve/ha because this provider has no rule resource. Leave hagroup
+    # unset on PVE 9.
     hagroup = optional(string, null)
     hastate = optional(string, null)
 

@@ -16,7 +16,9 @@ locals {
       full_clone      = true
       hotplug         = "network,disk,usb,memory,cpu"
       target_node     = "pve2"
-      hagroup         = "gpu-vms"
+      # HA placement is a PVE 9 node-affinity rule (ha-group-gpu-vms), managed
+      # by ansible-quasarlab roles/pve/ha; HA groups no longer exist, so no
+      # hagroup here. The provider has no rule resource.
       hastate         = "started"
       ipconfig0       = "ip=192.168.1.170/24,gw=192.168.1.1"
       tags            = "linux,media"
