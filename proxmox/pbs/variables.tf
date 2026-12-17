@@ -33,7 +33,10 @@ variable "vm_defaults" {
     # docs/upgrades/truenas-plugin-swap.md): truenas-iscsi is retired at gate 8.
     # Only the cloud-init drive was on it (moved at gate 7); disks are in the
     # module's ignore_changes, so this only decides where a re-create puts them.
-    storage_pool   = "truenas-plugin"
+    # truenas-flash from the tank-split window (ansible-quasarlab
+    # docs/upgrades/tank-split.md): the flash NVMe pool. Merge with the window's
+    # flag flip, not before: a VM created earlier would ask for a missing storage.
+    storage_pool   = "truenas-flash"
     storage_size   = "54784M"
     network_bridge = "vmbr0"
   }

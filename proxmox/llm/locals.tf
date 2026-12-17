@@ -43,7 +43,10 @@ locals {
       # NotReady for 14 minutes, and a 14 GB model download is the same load.
       # llm1 was first created on ssd_1 and recreated here before anything
       # heavy was written. Trade-off accepted: llm1 now goes down with the NAS.
-      storage_pool = "truenas-plugin"
+      # truenas-flash from the tank-split window (ansible-quasarlab
+      # docs/upgrades/tank-split.md): the flash NVMe pool. Merge with the window's
+      # flag flip, not before: a VM created earlier would ask for a missing storage.
+      storage_pool = "truenas-flash"
       storage_size = "64G"
       # Model weights. Re-downloadable, so kept out of vzdump; the OS disk
       # stays in.

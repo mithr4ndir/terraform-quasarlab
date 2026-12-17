@@ -32,7 +32,10 @@ variable "vm_defaults" {
     # truenas-plugin since 2026-12-15 (ansible-quasarlab
     # docs/upgrades/truenas-plugin-swap.md): truenas-iscsi is retired at gate 8
     # and cannot create LUNs on TrueNAS 25.10. No fleetdm VM exists today.
-    storage_pool    = "truenas-plugin"
+    # truenas-flash from the tank-split window (ansible-quasarlab
+    # docs/upgrades/tank-split.md): the flash NVMe pool. Merge with the window's
+    # flag flip, not before: a VM created earlier would ask for a missing storage.
+    storage_pool    = "truenas-flash"
     network_bridge  = "vmbr0"
   }
 }
