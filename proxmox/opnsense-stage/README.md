@@ -1,14 +1,13 @@
 # proxmox/opnsense-stage
 
-Two throwaway OPNsense VMs on pve for the pfSense to OPNsense migration
+A throwaway OPNsense VM on pve for the pfSense to OPNsense migration
 (ansible-quasarlab `docs/upgrades/opnsense-migration.md`).
 
 | VM | VMID | NICs (all vmbr0) | Purpose |
 |---|---|---|---|
 | opnsense-stage | 254 | vtnet0 LAN 192.168.1.254/24, vtnet1 WAN DHCP, vtnet2 opt1 always link-down | role converge, config export (section 4) |
-| opnsense-ddtest | 250 | vtnet0 WAN DHCP, vtnet1 LAN 192.168.1.250/24, vtnet2/vtnet3 always link-down | pre-seeded image rehearsal (section 7) |
 
-Both mirror the Protectli FW4B boot path: OVMF (UEFI) with Secure Boot keys
+It mirrors the Protectli FW4B boot path: OVMF (UEFI) with Secure Boot keys
 not enrolled, q35, one 16 GB raw disk, console on serial0 (`qm terminal`).
 There is no cloud-init and no installer run by Terraform: the disk is written
 from a pre-seeded OPNsense image (see the runbook), which Terraform cannot do.
@@ -37,4 +36,9 @@ cd proxmox
 ../scripts/tf-cached-secrets.sh -chdir=opnsense-stage apply
 ```
 
-Destroy both when the migration is done: `... -chdir=opnsense-stage destroy`.
+opnsense-stage is stopped with its links down (`running` and `links_up` false)
+while the physical FW4B spare holds 192.168.1.254. Keep it until the cutover
+has held for 7 days, then destroy it: `... -chdir=opnsense-stage destroy`.
+
+opnsense-ddtest (VMID 250, the pre-seeded image rehearsal) was destroyed on
+2026-12-18 after the rehearsal was proven on the real FW4B.
