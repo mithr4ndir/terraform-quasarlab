@@ -15,7 +15,6 @@ Terraform configurations for provisioning VMs on a 2-node Proxmox cluster. Uses 
 | wazuh | `proxmox/wazuh/` | 192.168.1.171 | 4 | 16 GB | truenas-flash | pve |
 | command-center1 | `proxmox/command-center/` | 192.168.1.88 | 4 | 8 GB | nvme_1tb | pve2 |
 | fleetdm | `proxmox/fleetdm/` | n/a | 4 | 8 GB | truenas-flash | n/a |
-| opnsense-stage | `proxmox/opnsense-stage/` | 192.168.1.254 (stopped) | 2 | 2 GB | SSD1 | pve |
 
 ## Directory Layout
 
