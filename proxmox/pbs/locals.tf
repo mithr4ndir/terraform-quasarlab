@@ -32,7 +32,7 @@ locals {
     pbs1 = {
       template     = "debian-12-cloud-init-template"
       username     = var.vm_defaults.username
-      password     = var.vm_defaults.password
+      password     = var.ci_password
       memory       = 4096
       cores        = 4
       sockets      = 1
@@ -71,7 +71,7 @@ locals {
     pbs2 = {
       template     = "debian-12-cloud-init-template"
       username     = var.vm_defaults.username
-      password     = var.vm_defaults.password
+      password     = var.ci_password
       memory       = 4096
       cores        = 4
       sockets      = 1

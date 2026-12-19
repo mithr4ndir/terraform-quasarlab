@@ -4,7 +4,7 @@ locals {
     command-center1 = {
       template       = "ubuntu-24-04-cloud-init-template"
       username       = var.vm_defaults.username
-      password       = var.vm_defaults.password
+      password       = var.ci_password
       memory         = 16384
       cores          = 8
       sockets        = 1
