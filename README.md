@@ -14,6 +14,7 @@ Terraform configurations for provisioning VMs on a 2-node Proxmox cluster. Uses 
 | jellyfin | `proxmox/jellyfin/` | 192.168.1.170 | 6 | 12 GB | truenas-flash | pve2 |
 | wazuh | `proxmox/wazuh/` | 192.168.1.171 | 4 | 16 GB | truenas-flash | pve |
 | command-center1 | `proxmox/command-center/` | 192.168.1.88 | 4 | 8 GB | nvme_1tb | pve2 |
+| scanner1 | `proxmox/scanner/` | 192.168.1.45 | 4 | 8 GB | truenas-flash | pve |
 | fleetdm | `proxmox/fleetdm/` | n/a | 4 | 8 GB | truenas-flash | n/a |
 
 ## Directory Layout
@@ -27,6 +28,7 @@ terraform-quasarlab/
 │   ├── jellyfin/             # Media server (GPU passthrough host)
 │   ├── wazuh/                # SIEM (credentials via scripts/tf-cached-secrets.sh)
 │   ├── authentik/            # Authentik IdP (credentials via scripts/tf-cached-secrets.sh)
+│   ├── scanner/              # Vulnerability scanner (credentials via scripts/tf-cached-secrets.sh)
 │   ├── command-center/       # Management VM
 │   └── fleetdm/              # Fleet device management
 ```
