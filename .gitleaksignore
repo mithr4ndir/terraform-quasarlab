@@ -1,0 +1,11 @@
+# Findings that were looked at and are harmless. commit:file:rule:line
+
+# A placeholder default, removed from the code.
+3f49a897f75978aea8a440b9c0d2d2cd80419305:proxmox/fleetdm/variables.tf:hashicorp-tf-password:33
+3f49a897f75978aea8a440b9c0d2d2cd80419305:proxmox/kubernetes/variables.tf:hashicorp-tf-password:34
+57206ce0f1bce51737afa3be434285005b6a7da5:proxmox/pbs/variables.tf:hashicorp-tf-password:31
+6b9dd0d823f8d1832b5173ce517ec35819e107ce:proxmox/pbs/variables.tf:hashicorp-tf-password:31
+d16ff521f98c3918ac11cde50bd40e58c1d7696a:proxmox/wazuh/variables.tf:hashicorp-tf-password:31
+db4f21ef5fb42570e7dab13f4377305dc493b63b:proxmox/command-center/variables.tf:hashicorp-tf-password:33
+dc91ae57d97231808cedad430fcea557c703889c:proxmox/jellyfin/variables.tf:hashicorp-tf-password:31
+e0aed1d4414612b43841e2cd3d8684f7c0cabdaf:proxmox/nginx/variables.tf:hashicorp-tf-password:31
