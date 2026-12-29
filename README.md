@@ -13,7 +13,7 @@ Terraform configurations for provisioning VMs on a 2-node Proxmox cluster. Uses 
 | nginx2 | `proxmox/nginx/` | 192.168.1.93 | 2 | 4 GB | truenas-flash | pve |
 | jellyfin | `proxmox/jellyfin/` | 192.168.1.170 | 6 | 12 GB | truenas-flash | pve2 |
 | wazuh | `proxmox/wazuh/` | 192.168.1.171 | 4 | 16 GB | truenas-flash | pve |
-| command-center1 | `proxmox/command-center/` | 192.168.1.88 | 4 | 8 GB | nvme_1tb | pve2 |
+| command-center1 | `proxmox/command-center/` | 192.168.1.88 | 4 | 8 GB | truenas-flash | pve |
 | scanner1 | `proxmox/scanner/` | 192.168.1.45 | 4 | 8 GB | truenas-flash | pve |
 | fleetdm | `proxmox/fleetdm/` | n/a | 4 | 8 GB | truenas-flash | n/a |
 
