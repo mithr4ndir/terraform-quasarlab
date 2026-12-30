@@ -27,10 +27,13 @@ ipconfig0 to DHCP and three modules did not declare it.
 Both were declaration drift, not import damage, and both were invisible in the
 output a person actually reads. So: parse the JSON, and fail on
 
-  - any delete or replace
+  - any delete or replace, and any new VM
   - any change to the disk set (size, storage, or a disk disappearing)
   - any change to an attribute in RISK, which is the list of things that change
     a running VM's identity, addressing or capacity
+
+A value that appears where the state had none counts as a change. target_node
+used to be excused from that, and an apply with it moves the VM.
 
 A plan that only adds provider defaults (agent_timeout, clone_wait and friends)
 passes, because those are terraform catching up to its own schema.
@@ -40,7 +43,10 @@ Exit status is the point: 0 means the plan is boring, 1 means read it properly.
 
 import json, sys
 RISK = ("ipconfig0", "nameserver", "searchdomain", "memory", "cores", "sockets",
-        "name", "vmid", "target_node", "onboot", "agent")
+        "name", "vmid", "target_node", "onboot", "agent", "cpu", "pci", "network",
+        "hotplug", "machine", "bios", "scsihw", "hastate", "hagroup", "vm_state")
+def blank(v):
+    return v in (None, "", [], {})
 def tagset(v):
     # Proxmox stores "a;b", stacks may write "a,b"; the provider compares the
     # sorted set, so this does too.
@@ -62,15 +68,15 @@ for rc in d.get("resource_changes", []):
     name = rc["address"].split('"')[1] if '"' in rc["address"] else rc["address"]
     problems = []
     if "delete" in acts: problems.append("DELETE")
-    if "create" in acts and b: problems.append("REPLACE")
+    if "create" in acts: problems.append("REPLACE" if b else "CREATE")
     if disks(b) != disks(a): problems.append(f"DISKS {disks(b)} -> {disks(a)}")
-    for k in RISK:
-        # target_node absent in imported state is expected; flag a real change.
-        if b.get(k) not in (None, "") and a.get(k) not in (None, "") and b.get(k) != a.get(k):
+    unknown = ch.get("after_unknown") or {}
+    for k in RISK if b and a else ():
+        # Unknown until apply is the provider filling in a computed value.
+        if b.get(k) != a.get(k) and not (blank(b.get(k)) and blank(a.get(k))) and unknown.get(k) is not True:
             problems.append(f"{k}: {b.get(k)} -> {a.get(k)}")
     # Provider 3.0.2-rc04 dropped Computed from tags, so a stack that leaves
     # them out plans "tags -> null" and an apply strips the inventory groups.
-    # The RISK loop above skips changes to empty on purpose, so check here.
     if b and tagset(b.get("tags")) != tagset(a.get("tags")):
         problems.append(f"tags: {b.get('tags')!r} -> {a.get('tags')!r}")
     bad += bool(problems)

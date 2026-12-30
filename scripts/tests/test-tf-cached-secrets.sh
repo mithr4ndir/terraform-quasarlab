@@ -284,6 +284,29 @@ else
     fail "-chdir lock (rc=$rc): $out"
 fi
 
+# N+6. Two copies of the repository share one state file, so they share a lock.
+mkdir -p "$WORK/copy-1/nginx" "$WORK/copy-2/nginx" "$WORK/copy-2/pbs"
+for copy in copy-1/nginx copy-2/nginx copy-2/pbs; do
+    printf 'terraform {\n  backend "local" {\n    path = "/state/%s/terraform.tfstate"\n  }\n}\n' \
+        "${copy#*/}" > "$WORK/$copy/backend.tf"
+done
+exec {HOLD_C}>>"$WORK/locks/$(lock_key /state/nginx/terraform.tfstate).lock"
+flock "$HOLD_C"
+for copy in copy-1/nginx copy-2/nginx; do
+    if out="$(cd "$WORK/$copy" && "$WRAPPER" apply 2>&1)"; then
+        fail "$copy ran while its state was locked: $out"
+    else
+        pass "$copy is blocked by the lock on its state"
+    fi
+done
+out="$(cd "$WORK/copy-2/pbs" && "$WRAPPER" apply 2>&1)" || true
+if grep -qx 'args=apply' <<<"$out"; then
+    pass "another stack in the same copy is not blocked"
+else
+    fail "other stack blocked: $out"
+fi
+exec {HOLD_C}>&-
+
 if (( failures > 0 )); then
     echo "${failures} test(s) failed" >&2
     exit 1
