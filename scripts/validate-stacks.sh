@@ -6,8 +6,12 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 TF_PLUGIN_CACHE_DIR="$(mktemp -d)"
 TF_DATA_DIR="$(mktemp -d)"
-export TF_PLUGIN_CACHE_DIR TF_DATA_DIR
-trap 'rm -rf "$TF_PLUGIN_CACHE_DIR" "$TF_DATA_DIR"' EXIT
+# Some stacks read ~/.ssh/id_rsa.pub. Any file will do to validate them.
+HOME="$(mktemp -d)"
+mkdir "$HOME/.ssh"
+echo "ssh-ed25519 placeholder" > "$HOME/.ssh/id_rsa.pub"
+export TF_PLUGIN_CACHE_DIR TF_DATA_DIR HOME
+trap 'rm -rf "$TF_PLUGIN_CACHE_DIR" "$TF_DATA_DIR" "$HOME"' EXIT
 
 failed=0
 for backend in proxmox/*/backend.tf; do
