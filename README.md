@@ -23,6 +23,7 @@ An apply never moves it back.
 | llm1 | `proxmox/llm/` | 192.168.1.180 | 24 (2 x 12) | 48 GB | truenas-flash | pve |
 | pbs1 | `proxmox/pbs/` | 192.168.1.61 | 4 | 4 GB | SSD1 (local) | pve |
 | pbs2 | `proxmox/pbs/` | 192.168.1.62 | 4 | 4 GB | ssd_1 (local) | pve2 |
+| (private) | `proxmox/decoy/` | (private) | 1 | 2 GB | truenas-flash | pve |
 | fleetdm | `proxmox/fleetdm/` | DHCP | 4 | 8 GB | truenas-flash | not deployed |
 
 ## Directory Layout
@@ -38,6 +39,7 @@ terraform-quasarlab/
 │   ├── authentik/            # Authentik IdP (credentials via scripts/tf-cached-secrets.sh)
 │   ├── scanner/              # Vulnerability scanner (credentials via scripts/tf-cached-secrets.sh)
 │   ├── llm/                  # CPU inference VM (credentials via scripts/tf-cached-secrets.sh)
+│   ├── decoy/                # Machine with fake services (credentials via scripts/tf-cached-secrets.sh)
 │   ├── pbs/                  # Two Proxmox Backup Server VMs, one per host
 │   ├── command-center/       # Management VM
 │   └── fleetdm/              # Fleet device management
@@ -45,11 +47,13 @@ terraform-quasarlab/
 
 ## Credentials
 
-Every stack takes Proxmox API and cloud-init credentials as `sensitive` input variables. Run them through `scripts/tf-cached-secrets.sh`, which exports `TF_VAR_*` values from the ansible-quasarlab 1Password file cache (`/var/lib/ansible-quasarlab/secrets`, 7 day TTL) and honors its rate-limit kill switch. Every Proxmox VM stack also takes the cloud-init password as the required `ci_password` variable from the same wrapper; there is no committed default, so a plan run without the wrapper fails instead of provisioning a known password (terraform-quasarlab#28). The module ignores `cipassword` on existing VMs, so a new value only reaches VMs created afterwards; rotate it on running guests with Ansible. A plan costs zero 1Password reads while the cache is fresh; `fmt`, `validate` and `init` never load credentials. The source item is `op://Infrastructure/Proxmox API` (override with `PVE_OP_ITEM`). Cache slugs are scoped per item as `tf_<name>.<16 hex chars of sha256 over the item reference>`, so an override never reuses another item's cached credentials; delete the matching `tf_*` files to force a refresh. Do not keep `plan -out` files: they contain variable values.
+Every stack takes Proxmox API and cloud-init credentials as `sensitive` input variables. Run them through `scripts/tf-cached-secrets.sh`, which exports `TF_VAR_*` values from the ansible-quasarlab 1Password file cache (`/var/lib/ansible-quasarlab/secrets`, 7 day TTL) and honors its rate-limit kill switch. Every Proxmox VM stack except `decoy` also takes the cloud-init password as the required `ci_password` variable from the same wrapper; there is no committed default, so a plan run without the wrapper fails instead of provisioning a known password (terraform-quasarlab#28). The module ignores `cipassword` on existing VMs, so a new value only reaches VMs created afterwards; rotate it on running guests with Ansible. A plan costs zero 1Password reads while the cache is fresh; `fmt`, `validate` and `init` never load credentials. The source item is `op://Infrastructure/Proxmox API` (override with `PVE_OP_ITEM`). Cache slugs are scoped per item as `tf_<name>.<16 hex chars of sha256 over the item reference>`, so an override never reuses another item's cached credentials; delete the matching `tf_*` files to force a refresh. Do not keep `plan -out` files: they contain variable values.
 
 ## State
 
 Terraform state is stored on NFS at `/mnt/terraform-state/state/<module>/terraform.tfstate` (not in git).
+
+The name and address of the `decoy` VM are not in git either. They are in `/mnt/terraform-state/state/decoy/vm.yml`, with the keys `name` and `address`. A plan fails without that file. The VM has no password, so log in with the SSH key.
 
 ## Usage
 
