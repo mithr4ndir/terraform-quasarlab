@@ -16,13 +16,15 @@
 # Credentials are only loaded for subcommands that configure providers.
 # fmt, validate, init and friends never touch the cache or op.
 #
-# The same subcommands are also SERIALISED per module directory, with an flock
+# The same subcommands are also SERIALISED per state file, with an flock
 # held for the lifetime of the terraform process. The local backend provides no
 # usable locking of its own: state lives on NFS from the NAS, where flock is
 # advisory at best, and several Claude Code sessions run on this host at once.
 # Two concurrent applies against one state file is how state gets corrupted.
 #
-# The lock is per module directory, so different modules still run in parallel.
+# The lock is per state file, as named in the module's backend.tf, so two copies
+# of this repository exclude each other and different modules still run in
+# parallel. A directory without a backend path is locked by its own name.
 # A run that cannot get the lock within TF_LOCK_TIMEOUT seconds fails and names
 # the holder rather than waiting forever. TF_SKIP_LOCK=1 bypasses it, which is
 # for recovering from a stale lock and nothing else.
@@ -42,7 +44,15 @@ PVE_OP_ITEM="${PVE_OP_ITEM:-op://Infrastructure/Proxmox API}"
 
 # Serialisation. The directory is deliberately outside the repo and outside the
 # NFS-mounted state tree: a lock file is only useful if flock on it is real.
-TF_LOCK_DIR="${TF_LOCK_DIR:-${XDG_RUNTIME_DIR:-/tmp}/tf-quasarlab-locks}"
+# It has to be the same for a login session and for a systemd service, which is
+# why XDG_RUNTIME_DIR is only the fallback.
+if [[ -z "${TF_LOCK_DIR:-}" ]]; then
+    if [[ -w /var/lib/ansible-quasarlab ]]; then
+        TF_LOCK_DIR=/var/lib/ansible-quasarlab/tf-locks
+    else
+        TF_LOCK_DIR="${XDG_RUNTIME_DIR:-/tmp}/tf-quasarlab-locks"
+    fi
+fi
 TF_LOCK_TIMEOUT="${TF_LOCK_TIMEOUT:-600}"
 
 # Cache slugs are namespaced by item so a PVE_OP_ITEM override can never be
@@ -120,6 +130,15 @@ target_dir() {
     pwd
 }
 
+# What the lock protects: the state file, or the directory if none is named.
+lock_subject() {
+    local state=""
+    if [[ -r "$1/backend.tf" ]]; then
+        state="$(sed -nE 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$1/backend.tf" | head -n 1)"
+    fi
+    printf '%s' "${state:-$1}"
+}
+
 # flock holds the lock on an open file descriptor, so opening it here and then
 # exec'ing terraform keeps it held for terraform's whole run and releases it when
 # terraform exits, however it exits. No trap to get wrong, no stale lock after a
@@ -127,7 +146,7 @@ target_dir() {
 take_lock() {
     local dir key lockfile
     dir="$(target_dir "$@")"
-    key="$(printf '%s' "$dir" | sha256sum | cut -c1-16)"
+    key="$(lock_subject "$dir" | sha256sum | cut -c1-16)"
     mkdir -p "$TF_LOCK_DIR" || return 1
     lockfile="${TF_LOCK_DIR}/${key}.lock"
 

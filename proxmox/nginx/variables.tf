@@ -8,11 +8,13 @@ variable "pm_password" {
 }
 
 variable "pm_api_url" {
-  type = string
+  type    = string
+  default = "https://192.168.1.10:8006/api2/json"
 }
 
 variable "pm_node" {
-  type = string
+  type    = string
+  default = "pve"
 }
 
 variable "vm_defaults" {

@@ -3,9 +3,9 @@
 *.tfstate
 *.tfstate.*
 .terraform/
-.terraform.lock.hcl
 crash.log
 
 .mcp.json
 tfplan
 *.tfplan
+__pycache__/

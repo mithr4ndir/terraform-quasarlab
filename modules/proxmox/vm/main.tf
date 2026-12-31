@@ -10,11 +10,8 @@ resource "proxmox_vm_qemu" "this" {
   for_each = var.vms
 
   name            = each.key
-  # Per-VM, falling back to the module-wide node. Declaring the wrong node here
-  # is not a cosmetic diff: on an imported VM, Terraform sees target_node as
-  # absent in state and adds the configured value, which for a VM that lives
-  # somewhere else means an apply tries to MIGRATE it. wazuh and authentik are
-  # on pve2 while their modules said pve, and jellyfin is the mirror of that.
+  # Per-VM, falling back to the module-wide node. Only decides where a NEW VM is
+  # created: see target_node under ignore_changes below.
   target_node     = coalesce(each.value.target_node, var.pm_node)
   agent           = 1
   # Never let the provider reboot a guest as a side effect of an apply. Three of
@@ -178,6 +175,14 @@ resource "proxmox_vm_qemu" "this" {
   # genuinely creates still gets the declared template and full clone.
   lifecycle {
     ignore_changes = [
+      # Where a VM runs is decided by the maintenance windows and by HA, which
+      # move VMs between hosts. Without this, every move turned into a plan that
+      # moves the VM back: three stacks said so on 2026-12-30.
+      target_node,
+      # The provider only knows on and off. The Kubernetes nodes have
+      # "enabled=1,freeze-fs=0", which it reads as off, so an apply would write
+      # a plain "1" and drop the freeze-fs setting.
+      agent,
       clone,
       # Same reason as clone, and the provider marks it ForceNew: an imported
       # VM has no clone_id in state, so setting template_id on it would plan
